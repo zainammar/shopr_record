@@ -97,3 +97,5 @@ class CompanyProfileAdmin(admin.ModelAdmin):
         "user__username",
         "email",
     )
+
+

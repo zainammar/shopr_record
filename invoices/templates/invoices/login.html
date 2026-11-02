@@ -1,28 +1,219 @@
-{% extends 'invoices/base.html' %}
-{% block title %}Login — Invoice Shop{% endblock %}
-{% block main_class %}shell--narrow{% endblock %}
-{% block content %}
-<div class="auth">
-  <div class="auth-brand">
-    <span class="mark"><svg class="i"><use href="#i-file"/></svg></span>
-    <h1>Invoice Shop</h1>
-    <p>Professional invoice management</p>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hisab Hai (حساب ہے) – Smart Business Accounting Software</title>
+  <meta name="description" content="Hisab Hai is a smart and easy-to-use business accounting solution for shopkeepers, retailers and small business owners in Pakistan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styleinvoice.css' %}">
+  <link rel="stylesheet" href="{% static 'css/home-animated.css' %}">
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body class="hx-body">
+
+  <div class="hx-bg" aria-hidden="true">
+    <div class="hx-grid"></div>
+    <div class="hx-blob b1"></div><div class="hx-blob b2"></div><div class="hx-blob b3"></div>
   </div>
-  <div class="card">
-    <h2 class="auth-title">Sign in to your account</h2>
-    <form method="post">
-      {% csrf_token %}
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input id="username" type="text" name="username" class="form-control" placeholder="Enter username" autocomplete="username" required autofocus>
+
+  <header class="hx-top">
+    <div class="hx-top-in">
+      <a class="brand" href="/">
+        <div class="login-logo">
+          <img src="{% static 'img/logo.png' %}" alt="Hisab Hai">
+        </div>Hisab Hai </span></span>
+      </a>
+      <nav class="hx-nav">
+        <a href="#how">How it works</a><a href="#features">Features</a><a href="#why">Why Hisab Hai</a>
+      </nav>
+      <div class="hx-top-end">
+        <a class="btn btn-primary btn-sm" href="#login">Login</a>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark / light theme">
+          <svg class="i icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i icon-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
       </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input id="password" type="password" name="password" class="form-control" placeholder="Enter password" autocomplete="current-password" required>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <div class="hx">
+      <section class="hx-hero">
+        <div>
+          <span class="hx-badge"><span class="dot"></span>Smart Business Accounting Software</span>
+          <h1 class="hx-title" aria-label="Hisab Hai – حساب ہے">
+            <span class="ln"><span> {% load static %}
+            Hisab Hai </span></span>
+            <span class="hx-mark"><span class="urdu">حساب ہے</span></span>
+          </h1>
+          <p class="hx-lead">Hisab Hai is a smart and easy-to-use business accounting solution designed for shopkeepers, retailers, and small business owners in Pakistan.</p>
+          <div class="hx-cta">
+            <a class="btn btn-primary btn-glow" href="#login">Open my dashboard</a>
+            <span class="hx-slogan">Smart Hisab, Strong Business.</span>
+          </div>
+        </div>
+
+        <div class="hx-login-wrap" id="login">
+          <div class="hx-login">
+            <h2>Welcome back</h2>
+            <p class="sub">Login to open your dashboard.</p>
+            {% if messages %}<div class="messages">{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+            <form method="post" action="">
+              {% csrf_token %}
+              <div class="form-group"><label for="id_username">Username</label><input type="text" id="id_username" name="username" autocomplete="username" required></div>
+              <div class="form-group"><label for="id_password">Password</label><input type="password" id="id_password" name="password" autocomplete="current-password" required></div>
+              <div class="row"><label><input type="checkbox" name="remember"> Remember me</label></div>
+              <button class="btn btn-primary btn-block btn-glow" type="submit">Login</button>
+            </form>
+            <p class="foot">New here? <a href="#">Create an account</a></p>
+          </div>
+        </div>
+      </section>
+    </div>
+ 
+    <!-- MARQUEE -->
+    <div class="hx-marquee" aria-hidden="true">
+      <div class="hx-track">
+        <span>Sales &amp; Purchases</span><span>Product Management</span><span>Invoice Management</span><span>Discount Management</span><span>Sales Tax Management</span><span>Automatic Calculations</span><span>Business Dashboard</span><span>Easy Data Access</span><span>Mobile-Friendly</span>
+        <span>Sales &amp; Purchases</span><span>Product Management</span><span>Invoice Management</span><span>Discount Management</span><span>Sales Tax Management</span><span>Automatic Calculations</span><span>Business Dashboard</span><span>Easy Data Access</span><span>Mobile-Friendly</span>
       </div>
-      <button type="submit" class="btn btn-primary btn-block">Log in</button>
-    </form>
-  </div>
-  <p class="auth-foot">Don't have an account? <a href="{% url 'register' %}">Request access</a></p>
-</div>
-{% endblock %}
+    </div>
+
+    <!-- STORY + LIVE INVOICE -->
+    <div class="hx">
+      <section class="hx-sec hx-story reveal" id="how">
+        <div>
+          <h2 class="hx-h2">One convenient dashboard for your whole business</h2>
+          <p>Manage your daily sales, purchases, products, invoices, discounts, sales tax, and business records from one convenient dashboard. With automatic calculations and easy record management, Hisab Hai makes everyday business accounting simple and stress-free.</p>
+          <p>No more manual calculations, paper registers, or unnecessary paperwork. Keep your business records organized and accessible whenever you need them.</p>
+          <div class="hx-points"><span>No manual calculations</span><span>No paper registers</span><span>No paperwork</span></div>
+        </div>
+
+        <div class="hx-bill" id="demoBill" aria-label="Live invoice example">
+          <div class="hx-bill-head"><strong>Invoice #1042</strong><span>Auto-calculated</span></div>
+          <div class="hx-row"><div>Tamped Brushe<small>2 × Rs 1,450</small></div><strong>Rs 2,900</strong></div>
+          <div class="hx-row"><div>Carbon Seals, Bushes & Rings            <small>3 × Rs 520</small></div><strong>Rs 1,560</strong></div>
+          <div class="hx-row"><div>Slipring Assemblies<small>4 × Rs 180</small></div><strong>Rs 720</strong></div>
+          <div class="hx-sum">
+            <div><span>Subtotal</span><span data-count="5180">Rs 0</span></div>
+            <div><span>Discount 5%</span><span data-count="-259">Rs 0</span></div>
+            <div><span>Sales Tax 18%</span><span data-count="885.78">Rs 0</span></div>
+            <div class="total"><span>Total</span><b data-count="5806.78">Rs 0</b></div>
+          </div>
+          <div class="hx-stamp">PAID</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="hx">
+      <section class="hx-sec reveal" id="features">
+        <div class="hx-head"><h2 class="hx-h2">Key Features</h2><p class="urdu muted">سمارٹ حساب، آسان کاروبار!</p></div>
+        <div class="hx-bento" id="bento">
+          <article class="hx-card s4 hero-card" style="--i:0">
+            <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9"/><path d="M14 7h6v6"/></svg></span>
+            <h3>Sales &amp; Purchases</h3><p>Maintain complete records of business transactions.</p>
+            <div class="hx-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </article>
+          <article class="hx-card s2" style="--i:1"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/></svg></span><h3>Product Management</h3><p>Organize and manage your products.</p></article>
+          <article class="hx-card s2" style="--i:2"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><h3>Invoice Management</h3><p>Create and manage customer invoices easily.</p></article>
+          <article class="hx-card s2" style="--i:3"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Discount Management</h3><p>Apply discounts to sales and invoices.</p></article>
+          <article class="hx-card s2" style="--i:4"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg></span><h3>Sales Tax Management</h3><p>Add and calculate sales tax on invoices.</p></article>
+          <article class="hx-card s3" style="--i:5"><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Automatic Calculations</h3><p>Simplify daily accounting calculations.</p></article>
+          <article class="hx-card s3" style="--i:6"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><h3>Business Dashboard</h3><p>View sales summaries and important business information.</p></article>
+          <article class="hx-card s3" style="--i:7"><span class="ico"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><h3>Easy Data Access</h3><p>Access your business records whenever you need them.</p></article>
+          <article class="hx-card s3" style="--i:8"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Mobile-Friendly</h3><p>Manage your business from mobile, tablet, or desktop.</p></article>
+        </div>
+      </section>
+    </div>
+
+    <!-- WHY -->
+    <div class="hx">
+      <section class="hx-sec hx-why reveal" id="why">
+        <div class="panel">
+          <h2 class="hx-h2">Why Choose Hisab Hai?</h2>
+          <p>Save time, simplify accounting, and stay in control of your business. Whether you run a small shop, retail store, or growing business, Hisab Hai helps you manage your accounts with confidence.</p>
+        </div>
+        <div class="panel slogan-panel">
+          <p class="big urdu">سمارٹ حساب، آسان کاروبار!</p>
+          <p class="en">Hisab Hai – Smart Hisab, Strong Business.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hx-foot urtxt"><div><span>© <span id="yr"></span> Hisab Hai – حساب ہے</span><span>Smart Hisab, Strong Business.</span></div></footer>
+
+  <script>
+  (function () {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fmt = function (n) { return (n < 0 ? '- ' : '') + 'Rs ' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); };
+
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    /* Theme toggle */
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      var r = document.documentElement, n = r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      r.setAttribute('data-theme', n); localStorage.setItem('theme', n);
+    });
+
+    /* Scroll reveal */
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+    }, { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    var bento = document.getElementById('bento');
+    new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { bento.classList.add('show'); o.disconnect(); } }, { threshold: .1 }).observe(bento);
+
+    /* Card spotlight follows cursor */
+    document.querySelectorAll('.hx-card').forEach(function (c) {
+      c.addEventListener('pointermove', function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    /* Live invoice demo: rows slide in, numbers count up, PAID stamp, loop */
+    var bill = document.getElementById('demoBill');
+    var rows = bill.querySelectorAll('.hx-row'), sums = bill.querySelectorAll('.hx-sum > div'), stamp = bill.querySelector('.hx-stamp');
+    function count(el, to, ms) {
+      var t0 = performance.now();
+      (function tick(t) {
+        var p = Math.min((t - t0) / ms, 1), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
+    function showAll() {
+      rows.forEach(function (r) { r.classList.add('in'); });
+      sums.forEach(function (s) { s.classList.add('in'); var c = s.querySelector('[data-count]'); c.textContent = fmt(+c.dataset.count); });
+      stamp.classList.add('in');
+    }
+    function play() {
+      rows.forEach(function (r) { r.classList.remove('in'); });
+      sums.forEach(function (s) { s.classList.remove('in'); s.querySelector('[data-count]').textContent = 'Rs 0'; });
+      stamp.classList.remove('in');
+      rows.forEach(function (r, i) { setTimeout(function () { r.classList.add('in'); }, 500 + i * 650); });
+      sums.forEach(function (s, i) {
+        setTimeout(function () { s.classList.add('in'); var c = s.querySelector('[data-count]'); count(c, +c.dataset.count, 900); }, 2600 + i * 600);
+      });
+      setTimeout(function () { stamp.classList.add('in'); }, 5400);
+      setTimeout(play, 9800);
+    }
+    if (reduce) showAll();
+    else new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { play(); o.disconnect(); } }, { threshold: .3 }).observe(bill);
+  })();
+  </script>
+</body>
+</html>
