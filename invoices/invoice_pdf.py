@@ -38,6 +38,8 @@ MUTED = colors.HexColor('#64748b')
 LINE = colors.HexColor('#e2e8f0')
 ZEBRA = colors.HexColor('#f8fafc')
 RED = colors.HexColor('#b91c1c')
+GREEN = colors.HexColor('#15803d')
+AMBER = colors.HexColor('#b45309')
 WHITE = colors.white
 
 W, H = A4
@@ -85,6 +87,8 @@ ST = {
     'meta_l': style('meta_l', fontSize=8.5, textColor=MUTED),
     'meta_v': style('meta_v', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_RIGHT),
     'meta_red': style('meta_red', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_RIGHT, textColor=RED),
+    'meta_green': style('meta_green', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_RIGHT, textColor=GREEN),
+    'meta_amber': style('meta_amber', fontName='Helvetica-Bold', fontSize=8.5, alignment=TA_RIGHT, textColor=AMBER),
     'th': style('th', fontName='Helvetica-Bold', fontSize=7.5, leading=10, textColor=WHITE),
     'th_c': style('th_c', fontName='Helvetica-Bold', fontSize=7.5, leading=10, textColor=WHITE, alignment=TA_CENTER),
     'th_r': style('th_r', fontName='Helvetica-Bold', fontSize=7.5, leading=10, textColor=WHITE, alignment=TA_RIGHT),
@@ -99,6 +103,8 @@ ST = {
     'tot_red': style('tot_red', fontName='Helvetica-Bold', alignment=TA_RIGHT, textColor=RED),
     'grand_l': style('grand_l', fontName='Helvetica-Bold', fontSize=10, leading=14, textColor=WHITE),
     'grand_v': style('grand_v', fontName='Helvetica-Bold', fontSize=13, leading=16, textColor=WHITE, alignment=TA_RIGHT),
+    'bal_l': style('bal_l', fontName='Helvetica-Bold', fontSize=10, leading=14),
+    'bal_v': style('bal_v', fontName='Helvetica-Bold', fontSize=11, leading=14, alignment=TA_RIGHT),
     'note': style('note', fontSize=8.5, leading=12, textColor=MUTED),
 }
 
@@ -162,12 +168,29 @@ def build_invoice_pdf(invoice, user):
 
     issue_date = timezone.localtime(invoice.created_at).strftime('%d %b %Y')
     items = list(invoice.items.all())
+    payments = list(invoice.payments.all().order_by('paid_at'))
+
     subtotal = invoice.subtotal()
     discount = invoice.discount_amount()
+    sales_tax = invoice.sales_tax_amount()
     total = invoice.total_amount()
+    paid = invoice.amount_paid()
+    balance = invoice.balance_due()
+
+    status_map = {
+        'paid': ('PAID', 'meta_green'),
+        'partial': ('PARTIAL', 'meta_amber'),
+        'unpaid': ('UNPAID', 'meta_red'),
+    }
+    status_label, status_style = status_map.get(invoice.payment_status(), ('UNPAID', 'meta_red'))
 
     # Poore invoice mein ek hi format: koi bhi amount fractional ho to sab 2 decimals
-    money_values = [subtotal, discount, total] + [i.amount for i in items] + [i.unit_price for i in items]
+    money_values = (
+        [subtotal, discount, sales_tax, total, paid, balance]
+        + [i.amount for i in items]
+        + [i.unit_price for i in items]
+        + [p.amount for p in payments]
+    )
     use_dec = any(Decimal(str(v)) != Decimal(str(v)).to_integral_value() for v in money_values)
     fmt = partial(money, decimals=use_dec)
 
@@ -280,7 +303,7 @@ def build_invoice_pdf(invoice, user):
         [Paragraph('Invoice No.', ST['meta_l']), Paragraph(para_text(invoice.invoice_number), ST['meta_v'])],
         [Paragraph('Issue date', ST['meta_l']), Paragraph(issue_date, ST['meta_v'])],
         [Paragraph('Prepared by', ST['meta_l']), Paragraph(para_text(user.username), ST['meta_v'])],
-        [Paragraph('Status', ST['meta_l']), Paragraph('UNPAID', ST['meta_red'])],
+        [Paragraph('Status', ST['meta_l']), Paragraph(status_label, ST[status_style])],
     ]
     meta = Table(meta_rows, colWidths=[22 * mm, 36 * mm])
     meta.setStyle(TableStyle([
@@ -357,21 +380,37 @@ def build_invoice_pdf(invoice, user):
         if invoice.discount_type == 'percent':
             label += f' ({percent_text(invoice.discount_value)})'
         rows.append([Paragraph(label, ST['tot_l']), Paragraph('- ' + fmt(discount), ST['tot_red'])])
+    if invoice.sales_tax_enabled and sales_tax > 0:
+        rows.append([
+            Paragraph(f'Sales Tax ({percent_text(invoice.sales_tax_rate)})', ST['tot_l']),
+            Paragraph(fmt(sales_tax), ST['tot_v']),
+        ])
     rows.append([Paragraph('TOTAL', ST['grand_l']), Paragraph(fmt(total), ST['grand_v'])])
+    grand = len(rows) - 1
 
+    if paid > 0:
+        rows.append([Paragraph('Paid', ST['tot_l']), Paragraph('- ' + fmt(paid), ST['tot_v'])])
+        rows.append([Paragraph('Balance due', ST['bal_l']), Paragraph(fmt(balance), ST['bal_v'])])
     last = len(rows) - 1
+
     totals = Table(rows, colWidths=[36 * mm, 44 * mm], hAlign='RIGHT')
-    totals.setStyle(TableStyle([
+    ts = [
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('LEFTPADDING', (0, 0), (-1, -1), 10),
         ('RIGHTPADDING', (0, 0), (-1, -1), 10),
         ('TOPPADDING', (0, 0), (-1, -1), 6),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('LINEBELOW', (0, 0), (-1, last - 1), 0.4, LINE),
-        ('BACKGROUND', (0, last), (-1, last), ACCENT),
-        ('TOPPADDING', (0, last), (-1, last), 9),
-        ('BOTTOMPADDING', (0, last), (-1, last), 9),
-    ]))
+        ('LINEBELOW', (0, 0), (-1, grand - 1), 0.4, LINE),
+        ('BACKGROUND', (0, grand), (-1, grand), ACCENT),
+        ('TOPPADDING', (0, grand), (-1, grand), 9),
+        ('BOTTOMPADDING', (0, grand), (-1, grand), 9),
+    ]
+    if paid > 0:
+        ts += [
+            ('LINEBELOW', (0, grand + 1), (-1, grand + 1), 0.8, INK),
+            ('TOPPADDING', (0, last), (-1, last), 8),
+        ]
+    totals.setStyle(TableStyle(ts))
 
     notes = [Paragraph('NOTES', ST['label']), Spacer(1, 3),
              Paragraph('Thank you for your business.', ST['note'])]
@@ -385,6 +424,37 @@ def build_invoice_pdf(invoice, user):
         ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
     ]))
     story.append(KeepTogether([bottom]))
+
+    # 4) Payment history
+    if payments:
+        ph = [[Paragraph('DATE', ST['th']), Paragraph('METHOD', ST['th']),
+               Paragraph('NOTE', ST['th']), Paragraph('AMOUNT', ST['th_r'])]]
+        for p in payments:
+            ph.append([
+                Paragraph(timezone.localtime(p.paid_at).strftime('%d %b %Y'), ST['td']),
+                Paragraph(para_text(p.payment_method) or '-', ST['td']),
+                Paragraph(para_text(p.note) or '-', ST['td']),
+                Paragraph(fmt(p.amount), ST['td_amt']),
+            ])
+        ph_tbl = Table(
+            ph,
+            colWidths=[35 * mm, 40 * mm, CW - 35 * mm - 40 * mm - 35 * mm, 35 * mm],
+            repeatRows=1,
+        )
+        ph_tbl.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), INK),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [WHITE, ZEBRA]),
+            ('LINEBELOW', (0, 1), (-1, -1), 0.4, LINE),
+        ]))
+        story += [
+            Spacer(1, 8 * mm),
+            KeepTogether([Paragraph('PAYMENT HISTORY', ST['label']), Spacer(1, 3), ph_tbl]),
+        ]
 
     # ── Build ────────────────────────────────────────────────
     buf = io.BytesIO()

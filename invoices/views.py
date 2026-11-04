@@ -66,6 +66,11 @@ def apply_invoice_form(request, invoice):
     invoice.discount_type = dtype
     invoice.discount_value = dvalue
 
+    # Sales tax is optional and percentage-based. Unchecked means zero tax.
+    invoice.sales_tax_enabled = request.POST.get('sales_tax_enabled') == 'on'
+    tax_rate = max(to_decimal(request.POST.get('sales_tax_rate')), Decimal('0'))
+    invoice.sales_tax_rate = min(tax_rate, Decimal('100')) if invoice.sales_tax_enabled else Decimal('0.00')
+
 
 def save_invoice_items(request, invoice):
     """POST se invoice items create karta hai. `amount` model.save() calculate karta hai."""

@@ -69,6 +69,12 @@ class Invoice(models.Model):
         decimal_places=2,
         default=Decimal("0.00"),
     )
+    sales_tax_enabled = models.BooleanField(default=False)
+    sales_tax_rate = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -94,15 +100,33 @@ class Invoice(models.Model):
 
         return discount.quantize(Decimal("0.01"))
 
-    def grand_total(self):
-        """Final payable amount after invoice discount."""
+    def taxable_amount(self):
+        """Amount remaining after invoice-level discount, before sales tax."""
         return max(
             self.subtotal() - self.discount_amount(),
             Decimal("0.00"),
         ).quantize(Decimal("0.01"))
 
+    def sales_tax_amount(self):
+        """Calculate optional percentage-based sales tax after discount."""
+        if not self.sales_tax_enabled:
+            return Decimal("0.00")
+        rate = min(
+            max(self.sales_tax_rate or Decimal("0.00"), Decimal("0.00")),
+            Decimal("100.00"),
+        )
+        return (
+            self.taxable_amount() * rate / Decimal("100.00")
+        ).quantize(Decimal("0.01"))
+
+    def grand_total(self):
+        """Final payable amount after discount and optional sales tax."""
+        return (
+            self.taxable_amount() + self.sales_tax_amount()
+        ).quantize(Decimal("0.01"))
+
     def total_amount(self):
-        """Return the final payable amount for PDF and invoice totals."""
+        """Return the final payable amount for PDF, invoice and reports."""
         return self.grand_total()
 
     def amount_paid(self):

@@ -95,8 +95,22 @@
                value="{{ invoice.discount_value|stringformat:'s' }}" min="0" step="0.01">
       </div>
 
+      <div class="form-group" style="margin-top:14px">
+        <label style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" name="sales_tax_enabled" id="sales_tax_enabled" {% if invoice.sales_tax_enabled %}checked{% endif %}>
+          Add Sales Tax
+        </label>
+      </div>
+      <div class="form-group" id="salesTaxRateGroup" style="display:none">
+        <label for="sales_tax_rate">Sales Tax (%)</label>
+        <input type="number" name="sales_tax_rate" id="sales_tax_rate" class="form-control"
+               value="{{ invoice.sales_tax_rate|stringformat:"s" }}" min="0" max="100" step="0.01" placeholder="e.g. 18">
+        <small>Optional percentage, maximum 100%.</small>
+      </div>
+
       <div class="aside-line"><span>Subtotal</span><strong id="subtotalDisplay">Rs. 0.00</strong></div>
       <div class="aside-line"><span>Discount</span><strong id="discountDisplay">- Rs. 0.00</strong></div>
+      <div class="aside-line" id="salesTaxDisplayRow" style="display:none"><span id="salesTaxLabel">Sales Tax</span><strong id="salesTaxDisplay">Rs. 0.00</strong></div>
       <div class="aside-total"><span>Grand total</span><span class="total-value" id="grandTotal">Rs. 0.00</span></div>
 
       <button type="submit" class="btn btn-primary btn-block">Update invoice</button>
@@ -119,6 +133,12 @@
   var subEl   = document.getElementById('subtotalDisplay');
   var discEl  = document.getElementById('discountDisplay');
   var grandEl = document.getElementById('grandTotal');
+  var taxEnabledEl = document.getElementById('sales_tax_enabled');
+  var taxRateEl = document.getElementById('sales_tax_rate');
+  var taxRateGroup = document.getElementById('salesTaxRateGroup');
+  var taxRow = document.getElementById('salesTaxDisplayRow');
+  var taxLabel = document.getElementById('salesTaxLabel');
+  var taxDisplay = document.getElementById('salesTaxDisplay');
 
   function money(n) {
     return 'Rs. ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -139,9 +159,19 @@
     var disc = isPercent ? subtotal * Math.min(val, 100) / 100 : val;
     disc = Math.min(disc, subtotal);
 
-    subEl.textContent   = money(subtotal);
-    discEl.textContent  = '- ' + money(disc);
-    grandEl.textContent = money(subtotal - disc);
+    var afterDiscount = Math.max(subtotal - disc, 0);
+    var taxEnabled = taxEnabledEl.checked;
+    var taxRate = Math.min(Math.max(parseFloat(taxRateEl.value) || 0, 0), 100);
+    taxRateEl.max = 100;
+    taxRateGroup.style.display = taxEnabled ? 'block' : 'none';
+    taxRow.style.display = taxEnabled && taxRate > 0 ? 'flex' : 'none';
+
+    var tax = taxEnabled ? afterDiscount * taxRate / 100 : 0;
+    subEl.textContent = money(subtotal);
+    discEl.textContent = '- ' + money(disc);
+    taxLabel.textContent = 'Sales Tax (' + taxRate.toFixed(2).replace(/\.?0+$/, '') + '%)';
+    taxDisplay.textContent = money(tax);
+    grandEl.textContent = money(afterDiscount + tax);
   }
 
   // setTimeout: pehle invoice-items.js apna kaam kare, phir hum grand total discount ke saath override karein

@@ -56,6 +56,8 @@ class InvoiceAdmin(admin.ModelAdmin):
         "customer_name",
         "user",
         "created_at",
+        "sales_tax_enabled",
+        "sales_tax_rate",
         "total_amount",
     )
     search_fields = (
@@ -63,8 +65,9 @@ class InvoiceAdmin(admin.ModelAdmin):
         "customer_name",
         "user__username",
     )
-    list_filter = ("created_at",)
+    list_filter = ("created_at", "sales_tax_enabled")
     inlines = [InvoiceItemInline]
+    readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(InvoiceItem)

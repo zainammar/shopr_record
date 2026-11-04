@@ -88,6 +88,9 @@
     {% if invoice.discount_amount > 0 %}
     <div class="pay-row"><span>Discount</span><span>- Rs. {{ invoice.discount_amount|floatformat:"2g" }}</span></div>
     {% endif %}
+    {% if invoice.sales_tax_enabled and invoice.sales_tax_amount > 0 %}
+    <div class="pay-row"><span>Sales Tax ({{ invoice.sales_tax_rate|floatformat:"2g" }}%)</span><span>Rs. {{ invoice.sales_tax_amount|floatformat:"2g" }}</span></div>
+    {% endif %}
     <div class="pay-row"><span>Grand total</span><strong>Rs. {{ invoice.total_amount|floatformat:"2g" }}</strong></div>
     <div class="pay-row"><span>Paid</span><span>Rs. {{ invoice.amount_paid|floatformat:"2g" }}</span></div>
     <div class="pay-row pay-balance"><span>Balance due</span><strong>Rs. {{ invoice.balance_due|floatformat:"2g" }}</strong></div>
