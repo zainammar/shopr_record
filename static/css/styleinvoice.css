@@ -187,7 +187,7 @@ a.btn-primary, a.btn-primary:hover { color: var(--brand-ink); }
 a.btn-danger:hover { color: #fff; }
 
 /* ---------- Forms ---------- */
-.form-group { margin-bottom: 16px; }
+.form-group { margin-bottom: 16px;  }
 .form-group:last-child { margin-bottom: 0; }
 label { display: block; font-weight: 600; font-size: .88rem; color: var(--ink-2); margin-bottom: 6px; }
 input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), select, textarea, .form-control {

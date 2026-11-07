@@ -806,3 +806,4 @@ def invoice_detail(request, pk):
         'invoice': invoice,
         'company_profile': company_profile,
     })
+
