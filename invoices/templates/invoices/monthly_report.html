@@ -3,87 +3,7 @@
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% block title %}Revenue Report {{ selected_year }} — Invoice Shop{% endblock %}
 {% block extra_style %}
-<style>
-  /* ── Layout ── */
-  .report-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; }
-  .year-tabs { display:flex; gap:20px; flex-wrap:wrap; }
-  
 
-  /* ── Stat Cards ── */
-  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
-  .stat-card { background:white; border-radius:14px; padding:1.3rem 1.4rem; box-shadow:0 1px 8px rgba(0,0,0,0.07); position:relative; overflow:hidden; border-top:3px solid transparent; transition:transform 0.2s; }
-  .stat-card:hover { transform:translateY(-3px); }
-  .stat-card.blue  { border-top-color:#4f46e5; }
-  .stat-card.green { border-top-color:#22c55e; }
-  .stat-card.amber { border-top-color:#f59e0b; }
-  .stat-card.rose  { border-top-color:#ef4444; }
-  .stat-card .icon { font-size:1.8rem; margin-bottom:0.6rem; }
-  .stat-card .label { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin-bottom:4px; }
-  .stat-card .value { font-size:1.5rem; font-weight:800; color:var(--primary); line-height:1; }
-  .stat-card .sub { font-size:0.78rem; color:var(--muted); margin-top:4px; }
-  .stat-card .bg-icon { position:absolute; right:-8px; bottom:-8px; font-size:4rem; opacity:0.06; }
-
-  /* ── Growth Badge ── */
-  .growth-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:20px; font-size:0.78rem; font-weight:700; margin-top:6px; }
-  .growth-up   { background:#dcfce7; color:#166534; }
-  .growth-down { background:#fee2e2; color:#991b1b; }
-  .growth-flat { background:#f1f5f9; color:#64748b; }
-
-  /* ── Main Grid ── */
-  .main-grid { display:grid; grid-template-columns:1fr 360px; gap:1.2rem; margin-bottom:1.2rem; }
-
-  /* ── Chart Card ── */
-  .chart-card { background:white; border-radius:14px; padding:1.4rem; box-shadow:0 1px 8px rgba(0,0,0,0.07); }
-  .chart-title { font-size:0.95rem; font-weight:700; color:var(--primary); margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
-  .chart-wrap { position:relative; height:240px; }
-
-  /* ── Table ── */
-  .report-table { width:100%; border-collapse:collapse; }
-  .report-table th { background:var(--primary); color:white; padding:10px 12px; font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
-  .report-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; font-size:0.88rem; vertical-align:middle; }
-  .report-table tr:last-child td { border-bottom:none; }
-  .report-table tr:hover td { background:#fafbff; }
-
-  /* Mini bar in table */
-  .mini-bar-wrap { display:flex; align-items:center; gap:8px; }
-  .mini-bar-bg { flex:1; height:6px; background:#f1f5f9; border-radius:3px; overflow:hidden; }
-  .mini-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#4f46e5,#818cf8); transition:width 1s ease; }
-
-  /* ── Side cards ── */
-  .side-stack { display:flex; flex-direction:column; gap:1.2rem; }
-  .rank-card { background:white; border-radius:14px; padding:1.3rem; box-shadow:0 1px 8px rgba(0,0,0,0.07); }
-  .rank-title { font-size:0.9rem; font-weight:700; color:var(--primary); margin-bottom:1rem; display:flex; align-items:center; gap:8px; }
-  .rank-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f8fafc; }
-  .rank-item:last-child { border-bottom:none; }
-  .rank-num { width:24px; height:24px; border-radius:50%; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:white; font-size:0.72rem; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-  .rank-num.gold   { background:linear-gradient(135deg,#f59e0b,#d97706); }
-  .rank-num.silver { background:linear-gradient(135deg,#94a3b8,#64748b); }
-  .rank-num.bronze { background:linear-gradient(135deg,#b45309,#92400e); }
-  .rank-name { flex:1; font-size:0.85rem; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .rank-amount { font-size:0.82rem; font-weight:700; color:#4f46e5; white-space:nowrap; }
-
-  /* ── Bottom Grid ── */
-  .bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
-
-  /* ── Recent Invoices ── */
-  .inv-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f1f5f9; }
-  .inv-row:last-child { border-bottom:none; }
-  .inv-dot { width:8px; height:8px; border-radius:50%; background:#4f46e5; flex-shrink:0; }
-  .inv-num { font-size:0.78rem; font-weight:700; color:#4f46e5; }
-  .inv-cust { font-size:0.85rem; font-weight:600; color:var(--text); flex:1; }
-  .inv-date { font-size:0.75rem; color:var(--muted); }
-  .inv-amt { font-size:0.88rem; font-weight:700; color:var(--text); }
-
-  /* ── Download btn ── */
-  .btn-pdf { background:linear-gradient(135deg,#ef4444,#dc2626); color:white; border:none; }
-  .btn-pdf:hover { background:linear-gradient(135deg,#dc2626,#b91c1c); }
-
-  @media(max-width:900px) {
-    .stats-grid { grid-template-columns:repeat(2,1fr); }
-    .main-grid  { grid-template-columns:1fr; }
-    .bottom-grid{ grid-template-columns:1fr; }
-  }
-</style>
 {% endblock %}
 
 {% block content %}
@@ -179,7 +99,7 @@
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
             <div style="
                 width:100%;
-                background:linear-gradient(180deg,#818cf8,#4f46e5);
+               
                 border-radius:4px 4px 0 0;
                 opacity:0.7;
                 height:40px;
@@ -189,7 +109,7 @@
           </div>
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
             <div style="width:100%;border-radius:4px 4px 0 0;min-height:4px;max-height:40px;
-              background:linear-gradient(180deg,#818cf8,#4f46e5);
+              ;
               height:40px;"></div>
             <div style="font-size:0.65rem;color:var(--muted);">This</div>
           </div>

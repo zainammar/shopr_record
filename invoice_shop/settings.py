@@ -52,6 +52,16 @@ WSGI_APPLICATION = 'invoice_shop.wsgi.application'
 #     }
 # }
 
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'invoice_shop_db',
+        'USER': 'admin_hisabhe',
+        'PASSWORD': 'Swe3O))plKju78%%%6',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
