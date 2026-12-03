@@ -1,0 +1,83 @@
+{% extends 'invoices/base.html' %}
+{% block title %}Petty Cash — Invoice Shop{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Petty cash</h1>
+    <p class="page-subtitle">Chhote kharchay (debit) aur cash in (credit) ka record.</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline"><svg class="i"><use href="#i-back"/></svg>Dashboard</a>
+</header>
+
+<div class="pc-stats">
+  <div class="card pc-stat"><span>Cash in (credit)</span><strong class="pc-green">Rs. {{ total_credit|floatformat:"2g" }}</strong></div>
+  <div class="card pc-stat"><span>Cash out (debit)</span><strong class="pc-red">Rs. {{ total_debit|floatformat:"2g" }}</strong></div>
+  <div class="card pc-stat"><span>Current balance</span><strong>Rs. {{ balance|floatformat:"2g" }}</strong></div>
+</div>
+
+<div class="product-layout">
+  <section class="card add-card" aria-labelledby="pc-add">
+    <h2 class="card-title" id="pc-add">New entry</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="pc-err">{{ form.non_field_errors }}</p>{% endif %}
+      <div class="form-group"><label>Type</label>{{ form.entry_type }}</div>
+      <div class="form-group"><label>Date</label>{{ form.entry_date }}{% for e in form.entry_date.errors %}<small class="pc-err">{{ e }}</small>{% endfor %}</div>
+      <div class="form-group"><label>Description *</label>{{ form.description }}{% for e in form.description.errors %}<small class="pc-err">{{ e }}</small>{% endfor %}</div>
+      <div class="form-group"><label>Category</label>{{ form.category }}</div>
+      <div class="form-group"><label>Amount (Rs.) *</label>{{ form.amount }}{% for e in form.amount.errors %}<small class="pc-err">{{ e }}</small>{% endfor %}</div>
+      <button type="submit" class="btn btn-primary btn-block">Save entry</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="pc-list">
+    <div class="list-head" style="margin-top:0">
+      <h2 id="pc-list">Entries <span class="badge">{{ entries.count }}</span></h2>
+      <form method="get" style="display:flex;gap:8px;align-items:center">
+        <input type="month" name="month" value="{{ selected_month|default:'' }}" class="form-control">
+        <button class="btn btn-outline btn-sm" type="submit">Filter</button>
+        {% if selected_month %}<a href="{% url 'petty_cash' %}" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+      </form>
+    </div>
+
+    {% if entries %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Debit</th><th class="num">Credit</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for e in entries %}
+          <tr>
+            <td>{{ e.entry_date|date:"d M Y" }}</td>
+            <td>{{ e.description }}</td>
+            <td>{{ e.category|default:"-" }}</td>
+            <td class="num pc-red">{% if e.entry_type == 'debit' %}Rs. {{ e.amount|floatformat:"2g" }}{% endif %}</td>
+            <td class="num pc-green">{% if e.entry_type == 'credit' %}Rs. {{ e.amount|floatformat:"2g" }}{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'delete_petty_cash' e.pk %}" onsubmit="return confirm('Ye entry delete karein?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><svg class="i"><use href="#i-trash"/></svg></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">Abhi koi entry nahi hai.</p>
+    {% endif %}
+  </section>
+</div>
+
+<style>
+  .pc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .pc-stat{display:flex;flex-direction:column;gap:6px;padding:16px}
+  .pc-stat strong{font-size:1.3rem}
+  .pc-green{color:#22c55e}
+  .pc-red{color:#ef4444}
+  .pc-err{color:#ef4444;display:block}
+</style>
+{% endblock %}

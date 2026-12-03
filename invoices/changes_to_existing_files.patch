@@ -1,0 +1,73 @@
+diff --git a/invoices/models.py b/invoices/models.py
+index ff9f9a2..2e9634e 100644
+--- a/invoices/models.py
++++ b/invoices/models.py
+@@ -250,3 +250,34 @@ class CompanyProfile(models.Model):
+ 
+ 
+ 
++
++
++class PettyCash(models.Model):
++    TYPE_DEBIT = "debit"
++    TYPE_CREDIT = "credit"
++    TYPE_CHOICES = [
++        (TYPE_DEBIT, "Debit (Cash out / Expense)"),
++        (TYPE_CREDIT, "Credit (Cash in / Top-up)"),
++    ]
++
++    user = models.ForeignKey(
++        settings.AUTH_USER_MODEL,
++        on_delete=models.CASCADE,
++        related_name="petty_cash_entries",
++    )
++    entry_date = models.DateField()
++    entry_type = models.CharField(
++        max_length=10,
++        choices=TYPE_CHOICES,
++        default=TYPE_DEBIT,
++    )
++    description = models.CharField(max_length=255)
++    category = models.CharField(max_length=100, blank=True)
++    amount = models.DecimalField(max_digits=12, decimal_places=2)
++    created_at = models.DateTimeField(auto_now_add=True)
++
++    class Meta:
++        ordering = ["-entry_date", "-id"]
++
++    def __str__(self):
++        return f"{self.get_entry_type_display()} {self.amount} - {self.description}"
+diff --git a/invoices/templates/invoices/base.html b/invoices/templates/invoices/base.html
+index 78a494d..e58bcbd 100644
+--- a/invoices/templates/invoices/base.html
++++ b/invoices/templates/invoices/base.html
+@@ -75,6 +75,7 @@
+         <a href="{% url 'monthly_report' %}" class="{% if u == 'monthly_report' %}is-active{% endif %}">Reports</a>
+         <a href="{% url 'profile_settings' %}" class="{% if u == 'profile_settings' %}is-active{% endif %}">Profile</a>
+         <a href="{% url 'upload_payment_proof' %}" class="{% if u == 'upload_payment_proof' %}is-active{% endif %}">Payment proof</a>
++        <a href="{% url 'petty_cash' %}" class="{% if u == 'petty_cash' %}is-active{% endif %}">Petty cash</a>
+       </div>
+     </div>
+ 
+diff --git a/invoices/urls.py b/invoices/urls.py
+index 47b0f36..8f27aae 100644
+--- a/invoices/urls.py
++++ b/invoices/urls.py
+@@ -1,6 +1,7 @@
+ 
+ from django.urls import path
+ from . import views
++from . import petty_cash
+ 
+ urlpatterns = [
+     path('', views.dashboard, name='dashboard'),
+@@ -22,6 +23,9 @@ urlpatterns = [
+     path('invoices/<int:pk>/payment/', views.add_payment, name='add_payment'),
+     path('payments/<int:pk>/delete/', views.delete_payment, name='delete_payment'),
+     path('settings/', views.profile_settings, name='profile_settings'),
++    # Petty Cash
++    path('petty-cash/', petty_cash.petty_cash_view, name='petty_cash'),
++    path('petty-cash/<int:pk>/delete/', petty_cash.delete_petty_cash, name='delete_petty_cash'),
+     path('reports/', views.monthly_report, name='monthly_report'),
+     path('reports/pdf/', views.report_pdf, name='report_pdf'),
+      path(

@@ -250,3 +250,34 @@ class CompanyProfile(models.Model):
 
 
 
+
+
+class PettyCash(models.Model):
+    TYPE_DEBIT = "debit"
+    TYPE_CREDIT = "credit"
+    TYPE_CHOICES = [
+        (TYPE_DEBIT, "Debit (Cash out / Expense)"),
+        (TYPE_CREDIT, "Credit (Cash in / Top-up)"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="petty_cash_entries",
+    )
+    entry_date = models.DateField()
+    entry_type = models.CharField(
+        max_length=10,
+        choices=TYPE_CHOICES,
+        default=TYPE_DEBIT,
+    )
+    description = models.CharField(max_length=255)
+    category = models.CharField(max_length=100, blank=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-entry_date", "-id"]
+
+    def __str__(self):
+        return f"{self.get_entry_type_display()} {self.amount} - {self.description}"
